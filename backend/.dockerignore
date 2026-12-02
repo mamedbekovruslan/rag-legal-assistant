@@ -1,0 +1,15 @@
+# Build context is backend/. Never send secrets or local state into it.
+.env
+.env.*
+**/__pycache__/
+**/*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+models/
+.cache/
+# Tests run in CI, not in the runtime image
+tests/
+Dockerfile
+.dockerignore
