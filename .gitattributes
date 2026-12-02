@@ -1,0 +1,2 @@
+# Always LF: files are used inside Linux containers and CI
+* text=auto eol=lf
