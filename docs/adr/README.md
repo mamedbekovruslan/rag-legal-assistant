@@ -11,6 +11,7 @@
 | [0001](0001-postgres-pgvector.md) | PostgreSQL + pgvector вместо отдельной векторной БД | принято |
 | [0002](0002-no-rag-framework.md) | Свой RAG-пайплайн без LangChain и LlamaIndex | принято |
 | [0003](0003-openai-compatible-llm.md) | LLM через OpenAI-совместимый API, провайдер задаётся в `.env` | принято |
+| [0004](0004-legal-text-source.md) | Текст законов с официального портала, исходник хранится в репозитории | принято |
 
 ## Шаблон
 

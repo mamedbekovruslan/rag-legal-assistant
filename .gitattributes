@@ -1,2 +1,4 @@
 # Always LF: files are used inside Linux containers and CI
 * text=auto eol=lf
+# Source documents are stored byte for byte: no line-ending conversion, so SHA-256 in the manifest matches
+data/raw/*/source.* binary
