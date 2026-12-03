@@ -9,14 +9,15 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import get_settings
+from app.models import Base
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# No ORM models yet; set to Base.metadata once tables exist to enable autogenerate.
-target_metadata = None
+# Models are the reference for `alembic check` and `alembic revision --autogenerate`.
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:

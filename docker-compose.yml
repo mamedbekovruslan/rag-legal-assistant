@@ -23,6 +23,10 @@ services:
     env_file: .env
     environment:
       POSTGRES_HOST: db
+      DATA_DIR: /data/raw
+    volumes:
+      # Source documents for `python -m app.ingest`; read-only, the app never changes them.
+      - ./data:/data:ro
     ports:
       - "127.0.0.1:8000:8000"
     extra_hosts:
@@ -39,6 +43,20 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+
+  # Throwaway database for tests that need real Postgres (tests/test_ingest.py).
+  # Starts only on request: docker compose --profile test up -d db-test
+  # Data lives in memory and is gone when the container stops. Unlike `db`, it has a port,
+  # but only on this computer (127.0.0.1), and it holds nothing but test data.
+  db-test:
+    profiles: ["test"]
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust  # no password: throwaway data, local port only
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql
 
 volumes:
   pgdata:
