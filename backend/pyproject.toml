@@ -9,6 +9,7 @@ dependencies = [
     "beautifulsoup4>=4.15.0",
     "fastapi>=0.165.0",
     "pydantic-settings>=2.16.3",
+    "pyyaml>=6.0.4",
     "sqlalchemy[asyncio]>=2.1.9",
     "uvicorn[standard]>=0.55.0",
 ]
@@ -21,6 +22,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 
 [tool.uv]

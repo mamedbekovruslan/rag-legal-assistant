@@ -21,6 +21,14 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_api_key: SecretStr = SecretStr("")  # empty is valid for local Ollama
     llm_model: str = ""
+    # Price per 1M tokens, for the cost metric in evals; 0 for local models.
+    llm_price_in_per_m: float = 0.0
+    llm_price_out_per_m: float = 0.0
+
+    # LLM judge for evals; empty values fall back to the LLM settings above.
+    judge_base_url: str = ""
+    judge_api_key: SecretStr = SecretStr("")
+    judge_model: str = ""
 
     # Source documents: one folder per document with source.mhtml and manifest.json.
     # In docker compose ./data is mounted here read-only.
@@ -49,6 +57,10 @@ class Settings(BaseSettings):
     @property
     def llm_configured(self) -> bool:
         return bool(self.llm_base_url and self.llm_model)
+
+    @property
+    def judge_model_name(self) -> str:
+        return self.judge_model or self.llm_model
 
 
 @lru_cache
