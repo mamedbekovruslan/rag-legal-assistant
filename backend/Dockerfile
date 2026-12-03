@@ -3,6 +3,7 @@
 # Both stages must use the same Python image (the virtualenv is copied between them).
 # Written inline, not via ARG, so Dependabot can see and update it.
 
+# CI reads the uv version from this line (.github/workflows/ci.yml); keep the format.
 FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
 
 # --- Stage 1: install dependencies into a virtualenv ---
