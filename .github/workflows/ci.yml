@@ -24,6 +24,27 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # Real Postgres for migrations and tests/test_ingest.py; throwaway, so no password.
+    # Keep the image equal to the one in docker-compose.yml.
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Read by app.config (alembic) ...
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      # ... and by the database tests.
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,6 +77,12 @@ jobs:
 
       - name: Mypy
         run: uv run mypy .
+
+      # Migrations apply on an empty database, and the tables they create match app/models.py.
+      - name: Migrations
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
 
       - name: Pytest
         run: uv run pytest

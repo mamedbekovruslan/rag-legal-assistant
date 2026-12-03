@@ -1,10 +1,13 @@
 """Application settings, read from environment variables (see .env.example)."""
 
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings
 from sqlalchemy import URL
+
+from app.ingest.chunking import parse_strategy
 
 
 class Settings(BaseSettings):
@@ -18,6 +21,19 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_api_key: SecretStr = SecretStr("")  # empty is valid for local Ollama
     llm_model: str = ""
+
+    # Source documents: one folder per document with source.mhtml and manifest.json.
+    # In docker compose ./data is mounted here read-only.
+    data_dir: Path = Path("/data/raw")
+    # Chunking strategies to load; in .env as JSON: CHUNKING_STRATEGIES='["article-2000"]'
+    chunking_strategies: list[str] = ["fixed-1000-200", "article-2000", "article_header-2000"]
+
+    @field_validator("chunking_strategies")
+    @classmethod
+    def _known_strategies(cls, value: list[str]) -> list[str]:
+        for strategy_id in value:
+            parse_strategy(strategy_id)  # raises ValueError on a typo, at startup
+        return value
 
     @property
     def database_url(self) -> URL:
