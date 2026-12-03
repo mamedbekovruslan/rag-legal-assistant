@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1
 
-ARG PYTHON_IMAGE=python:3.12.16-slim-trixie
+# Both stages must use the same Python image (the virtualenv is copied between them).
+# Written inline, not via ARG, so Dependabot can see and update it.
 
 FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
 
 # --- Stage 1: install dependencies into a virtualenv ---
-FROM ${PYTHON_IMAGE} AS builder
+FROM python:3.12.16-slim-trixie AS builder
 COPY --from=uv /uv /usr/local/bin/uv
 
 ENV UV_COMPILE_BYTECODE=1 \
@@ -20,7 +21,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-install-project
 
 # --- Stage 2: runtime image without uv and build caches ---
-FROM ${PYTHON_IMAGE} AS runtime
+FROM python:3.12.16-slim-trixie AS runtime
 
 RUN groupadd --system app && useradd --system --gid app --no-create-home --shell /usr/sbin/nologin app
 
