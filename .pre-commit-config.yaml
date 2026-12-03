@@ -2,6 +2,11 @@
 # Run on all files: cd backend && uv run pre-commit run --all-files
 # mypy and pytest are not here (too slow for every commit); CI runs them.
 
+# Original source documents are stored byte for byte (SHA-256 in manifest.json):
+# no hook may rewrite them, and they are larger than the 1 MB limit on purpose.
+# gitleaks in CI still scans them as part of the full history.
+exclude: ^data/raw/[^/]+/source\.
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
