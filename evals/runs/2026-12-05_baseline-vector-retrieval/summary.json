@@ -1,0 +1,67 @@
+{
+  "overall": {
+    "questions": 80,
+    "retrieval": {
+      "answerable": 68,
+      "recall_at_5": 0.8872549019607844,
+      "recall_at_10": 0.9387254901960784,
+      "mrr_at_10": 0.8387254901960784,
+      "all_found_at_5": 58,
+      "mean_chars_at_5": 4979.205882352941
+    },
+    "answers": null
+  },
+  "by_type": {
+    "colloquial": {
+      "questions": 4,
+      "retrieval": {
+        "answerable": 4,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr_at_10": 0.6875,
+        "all_found_at_5": 4,
+        "mean_chars_at_5": 4975.0
+      },
+      "answers": null
+    },
+    "multi": {
+      "questions": 16,
+      "retrieval": {
+        "answerable": 16,
+        "recall_at_5": 0.7708333333333334,
+        "recall_at_10": 0.9270833333333334,
+        "mrr_at_10": 0.8411458333333334,
+        "all_found_at_5": 10,
+        "mean_chars_at_5": 4979.375
+      },
+      "answers": null
+    },
+    "simple": {
+      "questions": 48,
+      "retrieval": {
+        "answerable": 48,
+        "recall_at_5": 0.9166666666666666,
+        "recall_at_10": 0.9375,
+        "mrr_at_10": 0.8505208333333334,
+        "all_found_at_5": 44,
+        "mean_chars_at_5": 4979.5
+      },
+      "answers": null
+    },
+    "unanswerable": {
+      "questions": 12,
+      "retrieval": null,
+      "answers": null
+    }
+  },
+  "errors": 0,
+  "latency_ms": {
+    "retrieval": {
+      "p50": 370.07535000157077,
+      "p95": 549.2098400034592
+    }
+  },
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "cost_per_100": 0.0
+}
