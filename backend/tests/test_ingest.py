@@ -19,7 +19,8 @@ from app.ingest.chunking import ByArticle, FixedSize, Strategy, chunk_articles
 from app.ingest.chunking import Chunk as ChunkData
 from app.ingest.loader import IngestError, Outcome, Source, read_source, run, summarize
 from app.ingest.parser import Article as ParsedArticle
-from app.models import Article, Base, Chunk, Document
+from app.models import Article, Base, Chunk, ChunkEmbedding, Document
+from app.retrieval.index import index_chunks
 
 SOURCE_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "tk_rf"
 ARTICLE = ByArticle(max_chars=2000)
@@ -33,6 +34,7 @@ async def engine() -> AsyncIterator[AsyncEngine]:
         pytest.skip("TEST_DATABASE_URL is not set")
     engine = create_async_engine(url)
     async with engine.begin() as conn:
+        await conn.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS vector")
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     yield engine
@@ -171,3 +173,38 @@ async def test_summary(engine: AsyncEngine, source: Source) -> None:
     assert stats.strategy == "article-2000"
     assert stats.chunks == 747
     assert 0 < stats.min_chars <= stats.median_chars <= stats.max_chars <= 2000
+
+
+async def test_index_reuses_vectors_and_replaces_them_with_source(
+    engine: AsyncEngine, source: Source
+) -> None:
+    batch_sizes: list[int] = []
+
+    async def embed(texts: list[str]) -> list[list[float]]:
+        batch_sizes.append(len(texts))
+        return [[1.0] + [0.0] * 1023 for _ in texts]
+
+    await load(engine, source, ARTICLE)
+    assert await index_chunks(engine, ARTICLE.id, "fake-model", embed, batch_size=100) == 747
+    assert await index_chunks(engine, ARTICLE.id, "fake-model", embed, batch_size=100) == 0
+    assert sum(batch_sizes) == 747
+    assert max(batch_sizes) == 100
+
+    changed = dataclasses.replace(source, sha256="f" * 64)
+    assert await load(engine, changed, ARTICLE) is Outcome.REPLACED
+    async with AsyncSession(engine) as s:
+        assert await s.scalar(select(func.count()).select_from(ChunkEmbedding)) == 0
+    assert await index_chunks(engine, ARTICLE.id, "fake-model", embed, batch_size=100) == 747
+    async with AsyncSession(engine) as s:
+        assert await s.scalar(select(func.count()).select_from(ChunkEmbedding)) == 747
+
+
+async def test_index_rejects_invalid_batch(engine: AsyncEngine, source: Source) -> None:
+    async def embed(texts: list[str]) -> list[list[float]]:
+        return [[1.0] + [0.0] * 1023, [1.0]]
+
+    await load(engine, source, ARTICLE)
+    with pytest.raises(ValueError, match="1024"):
+        await index_chunks(engine, ARTICLE.id, "fake-model", embed, batch_size=2)
+    async with AsyncSession(engine) as s:
+        assert await s.scalar(select(func.count()).select_from(ChunkEmbedding)) == 0

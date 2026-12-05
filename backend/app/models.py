@@ -6,6 +6,7 @@ The migration in migrations/versions creates the same tables; `alembic check` co
 from datetime import datetime
 from typing import Any
 
+from pgvector.sqlalchemy import VECTOR
 from sqlalchemy import ARRAY, DateTime, ForeignKey, Index, MetaData, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -75,3 +76,26 @@ class Chunk(Base):
     section: Mapped[str | None] = mapped_column(Text)
     chapter: Mapped[str | None] = mapped_column(Text)
     char_count: Mapped[int]
+
+
+EMBEDDING_DIMENSIONS = 1024  # Dense vectors from bge-m3.
+
+
+class ChunkEmbedding(Base):
+    """One dense vector per chunk and model identifier."""
+
+    __tablename__ = "chunk_embeddings"
+    __table_args__ = (
+        Index(
+            "ix_chunk_embeddings_cosine",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
+
+    chunk_id: Mapped[int] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), primary_key=True
+    )
+    model: Mapped[str] = mapped_column(Text, primary_key=True)
+    embedding: Mapped[list[float]] = mapped_column(VECTOR(EMBEDDING_DIMENSIONS))
