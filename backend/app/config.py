@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings
 from sqlalchemy import URL
 
@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_api_key: SecretStr = SecretStr("")  # empty is valid for local Ollama
     llm_model: str = ""
+    llm_timeout_seconds: float = Field(default=180, gt=0)
     # Price per 1M tokens, for the cost metric in evals; 0 for local models.
     llm_price_in_per_m: float = 0.0
     llm_price_out_per_m: float = 0.0
@@ -35,6 +36,18 @@ class Settings(BaseSettings):
     data_dir: Path = Path("/data/raw")
     # Chunking strategies to load; in .env as JSON: CHUNKING_STRATEGIES='["article-2000"]'
     chunking_strategies: list[str] = ["fixed-1000-200", "article-2000", "article_header-2000"]
+    retrieval_strategy: str = "fixed-1000-200"
+    retrieval_limit: int = Field(default=10, ge=10)
+    generation_limit: int = Field(default=5, ge=1)
+    retrieval_min_score: float = Field(default=0.5, ge=-1, le=1)
+    embedding_device: str = "cpu"
+
+    @model_validator(mode="after")
+    def _retrieval_settings(self) -> "Settings":
+        parse_strategy(self.retrieval_strategy)
+        if self.generation_limit > self.retrieval_limit:
+            raise ValueError("generation_limit cannot exceed retrieval_limit")
+        return self
 
     @field_validator("chunking_strategies")
     @classmethod

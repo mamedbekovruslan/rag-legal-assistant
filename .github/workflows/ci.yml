@@ -135,7 +135,9 @@ jobs:
 
       # Audit exactly the versions in uv.lock (runtime and dev), not whatever pip would resolve today.
       - name: Export locked requirements
-        run: uv export --locked --format requirements-txt --no-emit-project -o requirements-audit.txt
+        run: uv export --locked --extra embeddings --format requirements-txt --no-emit-project -o requirements-audit.txt
 
       - name: pip-audit
+        env:
+          PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
         run: uvx pip-audit@2.10.1 --requirement requirements-audit.txt --require-hashes --disable-pip --strict

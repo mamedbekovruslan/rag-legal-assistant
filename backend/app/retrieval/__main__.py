@@ -17,9 +17,9 @@ from app.retrieval.search import search_chunks
 
 
 async def run(args: argparse.Namespace) -> None:
-    strategy = parse_strategy(args.strategy).id
-    model = BgeM3(args.device)
     settings = get_settings()
+    strategy = parse_strategy(args.strategy or settings.retrieval_strategy).id
+    model = BgeM3(args.device or settings.embedding_device)
     engine = make_engine(settings)
     try:
         if args.command == "index":
@@ -33,7 +33,7 @@ async def run(args: argparse.Namespace) -> None:
                 result = [asdict(hit) for hit in hits]
             else:
                 sources = [hit for hit in hits if hit.score >= args.min_score]
-                async with httpx.AsyncClient(timeout=120) as http:
+                async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as http:
                     client = (
                         OpenAIChatClient(
                             http,
@@ -53,8 +53,8 @@ async def run(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--strategy", default="fixed-1000-200")
-    parser.add_argument("--device", default="cpu", help="PyTorch device, for example cpu or cuda")
+    parser.add_argument("--strategy", help="override RETRIEVAL_STRATEGY")
+    parser.add_argument("--device", help="override EMBEDDING_DEVICE")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("index")
     query = commands.add_parser("search")
