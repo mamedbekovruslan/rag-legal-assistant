@@ -58,6 +58,10 @@ def citation_numbers(text: str) -> list[int]:
     return [int(n) for group in _CITATION.findall(text) for n in group.split(",")]
 
 
+def without_citations(text: str) -> str:
+    return _CITATION.sub(" ", text).strip()
+
+
 def citations_valid(text: str, passed_count: int) -> bool:
     """Every [n] points to one of the chunks passed to the model, numbered from 1."""
     return all(1 <= n <= passed_count for n in citation_numbers(text))
