@@ -44,7 +44,7 @@ async def index_chunks(
             if not chunks:
                 return total
             vectors = await embed_batch([row.text for row in chunks])
-            _validate_vectors(vectors, len(chunks))
+            validate_vectors(vectors, len(chunks))
             rows = [
                 {"chunk_id": row.id, "model": model, "embedding": vector}
                 for row, vector in zip(chunks, vectors, strict=True)
@@ -57,7 +57,7 @@ async def index_chunks(
             total += len((await session.scalars(statement, rows)).all())
 
 
-def _validate_vectors(vectors: list[list[float]], count: int) -> None:
+def validate_vectors(vectors: list[list[float]], count: int) -> None:
     if len(vectors) != count:
         raise ValueError("embedding provider returned a different number of vectors than requested")
     for vector in vectors:

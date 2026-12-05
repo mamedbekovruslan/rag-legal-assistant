@@ -21,6 +21,7 @@ from app.ingest.loader import IngestError, Outcome, Source, read_source, run, su
 from app.ingest.parser import Article as ParsedArticle
 from app.models import Article, Base, Chunk, ChunkEmbedding, Document
 from app.retrieval.index import index_chunks
+from app.retrieval.search import search_chunks
 
 SOURCE_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "tk_rf"
 ARTICLE = ByArticle(max_chars=2000)
@@ -208,3 +209,32 @@ async def test_index_rejects_invalid_batch(engine: AsyncEngine, source: Source) 
         await index_chunks(engine, ARTICLE.id, "fake-model", embed, batch_size=2)
     async with AsyncSession(engine) as s:
         assert await s.scalar(select(func.count()).select_from(ChunkEmbedding)) == 0
+
+
+async def test_vector_search_ranks_and_filters_chunks(engine: AsyncEngine, source: Source) -> None:
+    query_vector = [1.0, 0.0] + [0.0] * 1022
+    other_vector = [0.0, 1.0] + [0.0] * 1022
+    await load(engine, source, ARTICLE, FIXED)
+    async with AsyncSession(engine) as s, s.begin():
+        for strategy, model, vector in (
+            (ARTICLE.id, "model-a", other_vector),
+            (ARTICLE.id, "model-a", query_vector),
+            (ARTICLE.id, "model-b", query_vector),
+            (FIXED.id, "model-a", query_vector),
+        ):
+            chunk_id = await s.scalar(
+                select(Chunk.id)
+                .where(Chunk.strategy == strategy, ~Chunk.id.in_(select(ChunkEmbedding.chunk_id)))
+                .order_by(Chunk.id)
+                .limit(1)
+            )
+            assert chunk_id is not None
+            s.add(ChunkEmbedding(chunk_id=chunk_id, model=model, embedding=vector))
+
+    hits = await search_chunks(engine, ARTICLE.id, "model-a", query_vector, limit=10)
+    assert len(hits) == 2
+    assert [hit.score for hit in hits] == pytest.approx([1.0, 0.0])
+    assert hits[0].document_code == "tk_rf"
+    assert hits[0].article_numbers
+    assert hits[0].text
+    assert await search_chunks(engine, ARTICLE.id, "unknown", query_vector, limit=10) == []
