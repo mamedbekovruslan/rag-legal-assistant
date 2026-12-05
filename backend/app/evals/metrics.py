@@ -97,6 +97,7 @@ class QuestionResult(BaseModel):
     question: str
     gold_articles: tuple[str, ...]
     retrieved: list[RetrievedChunk] = []
+    retrieval_ms: float | None = None
     answer: AnswerRecord | None = None  # None in a retrieval-only run
     verdict: Verdict | None = None  # None when the judge was not asked
     judge_reason: str | None = None
@@ -236,15 +237,20 @@ def _group(results: Sequence[QuestionResult]) -> GroupSummary:
     )
 
 
-def _latency(answers: Iterable[AnswerRecord]) -> dict[str, Percentiles]:
+def _latency(
+    answers: Iterable[AnswerRecord], retrieval_ms: Iterable[float]
+) -> dict[str, Percentiles]:
     samples: dict[str, list[float]] = {}
     for a in answers:
         samples.setdefault("total", []).append(a.total_ms)
         for stage, ms in a.timings_ms.items():
-            samples.setdefault(stage, []).append(ms)
+            if stage != "total":
+                samples.setdefault(stage, []).append(ms)
+    samples.setdefault("retrieval", []).extend(retrieval_ms)
     return {
         stage: Percentiles(p50=percentile(values, 50), p95=percentile(values, 95))
         for stage, values in samples.items()
+        if values
     }
 
 
@@ -260,7 +266,9 @@ def summarize(
         overall=_group(results),
         by_type={t: _group([r for r in results if r.type == t]) for t in types},
         errors=sum(r.error is not None for r in results),
-        latency_ms=_latency(answers),
+        latency_ms=_latency(
+            answers, (r.retrieval_ms for r in results if r.retrieval_ms is not None)
+        ),
         tokens_in=tokens_in,
         tokens_out=tokens_out,
         cost_per_100=total_cost / len(answers) * 100 if answers else 0.0,

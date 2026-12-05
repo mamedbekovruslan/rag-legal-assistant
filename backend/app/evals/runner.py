@@ -71,7 +71,9 @@ async def run_eval(
                     tokens_out=answer.tokens_out,
                 )
             else:
+                started = time.perf_counter()
                 result.retrieved = await system.retrieve(q.question, RETRIEVE_K)
+                result.retrieval_ms = (time.perf_counter() - started) * 1000
         except Exception as error:
             # Only the class name: provider error messages may echo URLs or keys.
             result.error = type(error).__name__
