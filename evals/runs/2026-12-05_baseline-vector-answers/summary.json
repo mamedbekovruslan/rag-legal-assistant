@@ -1,0 +1,164 @@
+{
+  "overall": {
+    "questions": 80,
+    "retrieval": {
+      "answerable": 63,
+      "recall_at_5": 0.8783068783068784,
+      "recall_at_10": 0.933862433862434,
+      "mrr_at_10": 0.8259259259259258,
+      "all_found_at_5": 53,
+      "mean_chars_at_5": 4978.9682539682535
+    },
+    "answers": {
+      "answerable": 63,
+      "judged": 45,
+      "correct": 10,
+      "partial": 1,
+      "incorrect": 34,
+      "judge_errors": 0,
+      "false_refusals": 18,
+      "mean_score": 0.16666666666666666,
+      "answered": 46,
+      "citations_valid": 46,
+      "without_citations": 0,
+      "unanswerable": 12,
+      "refused_unanswerable": 11,
+      "refusals_by_kind": {
+        "retrieval": 24,
+        "model": 5
+      }
+    }
+  },
+  "by_type": {
+    "colloquial": {
+      "questions": 4,
+      "retrieval": {
+        "answerable": 3,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr_at_10": 0.5833333333333334,
+        "all_found_at_5": 3,
+        "mean_chars_at_5": 4975.666666666667
+      },
+      "answers": {
+        "answerable": 3,
+        "judged": 0,
+        "correct": 0,
+        "partial": 0,
+        "incorrect": 0,
+        "judge_errors": 0,
+        "false_refusals": 3,
+        "mean_score": null,
+        "answered": 0,
+        "citations_valid": 0,
+        "without_citations": 0,
+        "unanswerable": 0,
+        "refused_unanswerable": 0,
+        "refusals_by_kind": {
+          "retrieval": 3
+        }
+      }
+    },
+    "multi": {
+      "questions": 16,
+      "retrieval": {
+        "answerable": 16,
+        "recall_at_5": 0.7708333333333334,
+        "recall_at_10": 0.9270833333333334,
+        "mrr_at_10": 0.8411458333333334,
+        "all_found_at_5": 10,
+        "mean_chars_at_5": 4979.375
+      },
+      "answers": {
+        "answerable": 16,
+        "judged": 11,
+        "correct": 4,
+        "partial": 1,
+        "incorrect": 6,
+        "judge_errors": 0,
+        "false_refusals": 5,
+        "mean_score": 0.28125,
+        "answered": 11,
+        "citations_valid": 11,
+        "without_citations": 0,
+        "unanswerable": 0,
+        "refused_unanswerable": 0,
+        "refusals_by_kind": {
+          "model": 2,
+          "retrieval": 3
+        }
+      }
+    },
+    "simple": {
+      "questions": 48,
+      "retrieval": {
+        "answerable": 44,
+        "recall_at_5": 0.9090909090909091,
+        "recall_at_10": 0.9318181818181818,
+        "mrr_at_10": 0.8369318181818183,
+        "all_found_at_5": 40,
+        "mean_chars_at_5": 4979.045454545455
+      },
+      "answers": {
+        "answerable": 44,
+        "judged": 34,
+        "correct": 6,
+        "partial": 0,
+        "incorrect": 28,
+        "judge_errors": 0,
+        "false_refusals": 10,
+        "mean_score": 0.13636363636363635,
+        "answered": 34,
+        "citations_valid": 34,
+        "without_citations": 0,
+        "unanswerable": 0,
+        "refused_unanswerable": 0,
+        "refusals_by_kind": {
+          "retrieval": 9,
+          "model": 1
+        }
+      }
+    },
+    "unanswerable": {
+      "questions": 12,
+      "retrieval": null,
+      "answers": {
+        "answerable": 0,
+        "judged": 0,
+        "correct": 0,
+        "partial": 0,
+        "incorrect": 0,
+        "judge_errors": 0,
+        "false_refusals": 0,
+        "mean_score": null,
+        "answered": 1,
+        "citations_valid": 1,
+        "without_citations": 0,
+        "unanswerable": 12,
+        "refused_unanswerable": 11,
+        "refusals_by_kind": {
+          "retrieval": 9,
+          "model": 2
+        }
+      }
+    }
+  },
+  "errors": 5,
+  "latency_ms": {
+    "total": {
+      "p50": 7013.786499999696,
+      "p95": 14190.21348000242
+    },
+    "retrieval": {
+      "p50": 467.09740000369493,
+      "p95": 1304.8893500032134
+    },
+    "generation": {
+      "p50": 6578.548899997259,
+      "p95": 12990.965489995142
+    }
+  },
+  "tokens_in": 65292,
+  "tokens_out": 558,
+  "cost_per_100": 0.0
+}
