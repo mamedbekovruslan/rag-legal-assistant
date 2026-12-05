@@ -19,12 +19,13 @@ WORKDIR /app
 # Only the lock files first: this layer is rebuilt when dependencies change, not on every code edit.
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --no-install-project
+    uv sync --locked --no-dev --extra embeddings --no-install-project
 
 # --- Stage 2: runtime image without uv and build caches ---
 FROM python:3.12.16-slim-trixie AS runtime
 
 RUN groupadd --system app && useradd --system --gid app --no-create-home --shell /usr/sbin/nologin app
+RUN install -d -o app -g app /app/model-cache
 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
@@ -33,6 +34,7 @@ COPY migrations ./migrations
 COPY app ./app
 
 ENV PATH="/app/.venv/bin:${PATH}" \
+    HF_HOME=/app/model-cache \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 

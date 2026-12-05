@@ -12,13 +12,16 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
+from app.db import get_engine
 from app.ingest.chunking import ByArticle, FixedSize, Strategy, chunk_articles
 from app.ingest.chunking import Chunk as ChunkData
 from app.ingest.loader import IngestError, Outcome, Source, read_source, run, summarize
 from app.ingest.parser import Article as ParsedArticle
+from app.main import create_app
 from app.models import Article, Base, Chunk, ChunkEmbedding, Document
 from app.retrieval.index import index_chunks
 from app.retrieval.search import search_chunks
@@ -238,3 +241,20 @@ async def test_vector_search_ranks_and_filters_chunks(engine: AsyncEngine, sourc
     assert hits[0].article_numbers
     assert hits[0].text
     assert await search_chunks(engine, ARTICLE.id, "unknown", query_vector, limit=10) == []
+
+
+async def test_chunk_endpoint_returns_original_text(engine: AsyncEngine, source: Source) -> None:
+    await load(engine, source, ARTICLE)
+    async with AsyncSession(engine) as session:
+        chunk = await session.scalar(select(Chunk).order_by(Chunk.id).limit(1))
+    assert chunk is not None
+    app = create_app()
+    app.dependency_overrides[get_engine] = lambda: engine
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get(f"/chunks/{chunk.id}")
+        assert (await client.get("/chunks/2147483647")).status_code == 404
+        assert (await client.get("/chunks/2147483648")).status_code == 422
+    assert response.status_code == 200
+    assert response.json()["text"] == chunk.text
+    assert response.json()["article_numbers"] == chunk.article_numbers
+    assert response.json()["document_code"] == "tk_rf"

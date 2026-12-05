@@ -30,6 +30,7 @@ services:
       # Eval question sets are read-only; run results are written to evals/runs (stage 3).
       - ./evals/datasets:/evals/datasets:ro
       - ./evals/runs:/evals/runs
+      - model_cache:/app/model-cache
     ports:
       - "127.0.0.1:8000:8000"
     extra_hosts:
@@ -63,3 +64,4 @@ services:
 
 volumes:
   pgdata:
+  model_cache:

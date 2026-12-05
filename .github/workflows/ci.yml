@@ -135,7 +135,11 @@ jobs:
 
       # Audit exactly the versions in uv.lock (runtime and dev), not whatever pip would resolve today.
       - name: Export locked requirements
-        run: uv export --locked --format requirements-txt --no-emit-project -o requirements-audit.txt
+        run: uv export --locked --extra embeddings --format requirements-txt --no-emit-project -o requirements-audit.txt
 
       - name: pip-audit
-        run: uvx pip-audit@2.10.1 --requirement requirements-audit.txt --require-hashes --disable-pip --strict
+        run: |
+          # PyPI advisories are indexed under the upstream version of the CPU wheel.
+          # This only changes the audit input; uv installs the exact hashed wheel from the lockfile.
+          sed -E 's/^(torch==[0-9.]+)\+cpu /\1 /' requirements-audit.txt > requirements-advisories.txt
+          uvx pip-audit@2.10.1 --requirement requirements-advisories.txt --require-hashes --disable-pip --strict
