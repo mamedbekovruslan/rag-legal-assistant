@@ -154,6 +154,8 @@ async def test_retrieval_only_without_llm() -> None:
     assert summary.overall.retrieval is not None
     assert summary.overall.retrieval.recall_at_5 == pytest.approx(0.75)
     assert summary.overall.answers is None
+    assert all(result.retrieval_ms is not None for result in results)
+    assert summary.latency_ms["retrieval"].p95 >= 0
 
 
 async def test_failed_question_is_recorded_and_run_continues() -> None:

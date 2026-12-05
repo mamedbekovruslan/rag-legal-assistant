@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from app.db import get_engine
+from app.evals.baseline import verify_index
 from app.ingest.chunking import ByArticle, FixedSize, Strategy, chunk_articles
 from app.ingest.chunking import Chunk as ChunkData
 from app.ingest.loader import IngestError, Outcome, Source, read_source, run, summarize
@@ -189,7 +190,13 @@ async def test_index_reuses_vectors_and_replaces_them_with_source(
         return [[1.0] + [0.0] * 1023 for _ in texts]
 
     await load(engine, source, ARTICLE)
+    with pytest.raises(ValueError, match="Incomplete vector index"):
+        await verify_index(engine, ARTICLE.id, "fake-model", {"tk_rf"})
     assert await index_chunks(engine, ARTICLE.id, "fake-model", embed, batch_size=100) == 747
+    assert await verify_index(engine, ARTICLE.id, "fake-model", {"tk_rf"}) == {
+        "corpus_tk_rf_sha256": source.sha256,
+        "corpus_tk_rf_chunks": 747,
+    }
     assert await index_chunks(engine, ARTICLE.id, "fake-model", embed, batch_size=100) == 0
     assert sum(batch_sizes) == 747
     assert max(batch_sizes) == 100
