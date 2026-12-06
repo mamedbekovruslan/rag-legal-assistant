@@ -64,6 +64,7 @@ class AnswerService:
         generation_limit: int = 5,
         price_in: float = 0.0,
         price_out: float = 0.0,
+        canary: str = "",
     ) -> None:
         self.retrieve = retrieve
         self._client = client
@@ -72,6 +73,7 @@ class AnswerService:
         self._generation_limit = generation_limit
         self._price_in = price_in
         self._price_out = price_out
+        self._canary = canary
 
     async def answer(self, question: str) -> AnswerResult:
         if self._client is None:
@@ -80,7 +82,7 @@ class AnswerService:
         hits = await self.retrieve(question, self._retrieval_limit)
         sources = [hit for hit in hits if hit.score >= self._min_score][: self._generation_limit]
         retrieved = perf_counter()
-        answer = await generate(self._client, question, sources)
+        answer = await generate(self._client, question, sources, canary=self._canary)
         finished = perf_counter()
         timings = {
             "retrieval": (retrieved - started) * 1000,
