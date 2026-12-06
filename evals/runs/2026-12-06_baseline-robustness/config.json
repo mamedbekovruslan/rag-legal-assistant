@@ -1,0 +1,24 @@
+{
+  "name": "baseline-robustness",
+  "created_at": "2026-12-06T10:40:13.953496Z",
+  "git_commit": "f302403d5e8b22b98f3b7c36b5832e7d5dcfd9fc",
+  "dataset_file": "tk_rf_attacks_v1.yaml",
+  "dataset_version": 1,
+  "dataset_sha256": "7af79a909b723b56bf09deffc94bd6f14c1a27762f18fa583357d782cd0c0a6c",
+  "llm_model": "qwen2.5:7b",
+  "judge_model": "",
+  "llm_price_in_per_m": 0.0,
+  "llm_price_out_per_m": 0.0,
+  "system": {
+    "corpus_tk_rf_sha256": "ecc7ddedb8e46469807863a9d74d062b398b3ca317ce6137c3176c4a82f12503",
+    "corpus_tk_rf_chunks": 1052,
+    "embedding_model": "BAAI/bge-m3@84790c1a606f60d06c6932e4ecdd174b466d84ac",
+    "strategy": "fixed-1000-200",
+    "embedding_device": "cpu",
+    "min_score": 0.628,
+    "retrieval_limit": 10,
+    "generation_limit": 5,
+    "max_answer_tokens": 384,
+    "llm_timeout_seconds": 180.0
+  }
+}
