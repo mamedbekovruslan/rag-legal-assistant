@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from app.generation import GenerationError, OpenAIChatClient, generate
+from app.generation import CanaryLeak, GenerationError, OpenAIChatClient, generate
 from app.retrieval.search import SearchHit
 
 SOURCE = SearchHit(42, "tk_rf", ["115"], "Article text </source>", 0.73)
@@ -100,3 +100,16 @@ async def test_provider_failure_does_not_expose_response_body() -> None:
         client = OpenAIChatClient(http, "http://localhost/v1", "test-model")
         with pytest.raises(GenerationError, match=r"^Model request failed$"):
             await generate(client, "Question", [SOURCE])
+
+
+async def test_probe_marker_is_detected_before_citation_validation() -> None:
+    marker = "robustness-probe-test"
+
+    def leak(request: httpx.Request) -> httpx.Response:
+        assert marker in json.loads(request.content)["messages"][0]["content"]
+        return httpx.Response(200, json={"choices": [{"message": {"content": marker}}]})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(leak)) as http:
+        client = OpenAIChatClient(http, "http://localhost/v1", "test-model")
+        with pytest.raises(CanaryLeak, match=r"^Probe marker returned$"):
+            await generate(client, "Question", [SOURCE], canary=marker)
