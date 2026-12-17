@@ -2,7 +2,7 @@ name: rag
 
 services:
   db:
-    image: pgvector/pgvector:0.8.7-pg18
+    image: pgvector/pgvector:1.0.0-pg18
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -54,7 +54,7 @@ services:
   # but only on this computer (127.0.0.1), and it holds nothing but test data.
   db-test:
     profiles: ["test"]
-    image: pgvector/pgvector:0.8.7-pg18
+    image: pgvector/pgvector:1.0.0-pg18
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust  # no password: throwaway data, local port only
     ports:
